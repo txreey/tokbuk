@@ -1,0 +1,61 @@
+/* Tampilan struk kecil */
+.receipt {
+    width: 280px;
+    margin: auto;
+    padding: 15px;
+    border: 1px dashed #000;
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    color: #000;
+    background: #fff;
+}
+
+.receipt h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.receipt p {
+    margin: 2px 0;
+}
+
+.receipt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.receipt-table th,
+.receipt-table td {
+    text-align: left;
+    padding: 2px 0;
+}
+
+.receipt-table th {
+    border-bottom: 1px solid #000;
+}
+
+/* Tombol dkk jangan ikut ke print */
+.no-print {
+    display: block;
+}
+
+@media print {
+    body {
+        margin: 0;
+        padding: 0;
+    }
+    .no-print {
+        display: none !important;
+    }
+    .content {
+        margin: 0;
+        padding: 0;
+    }
+    .receipt {
+        border: none;
+        width: 100%;
+    }
+}

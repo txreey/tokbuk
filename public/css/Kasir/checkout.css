@@ -1,0 +1,50 @@
+/* Styling untuk tampilan biasa */
+.receipt {
+    width: 300px;
+    margin: auto;
+    font-family: monospace;
+    font-size: 14px;
+    background: #fff;
+    padding: 10px;
+    border: 1px dashed #000;
+}
+
+/* Table struk */
+.receipt-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.receipt-table th,
+.receipt-table td {
+    text-align: left;
+    padding: 3px 0;
+    font-size: 13px;
+}
+
+/* Garis pembatas */
+.receipt hr {
+    border: 1px dashed #000;
+    margin: 5px 0;
+}
+
+/* Untuk cetak (supaya bersih, tidak ikut sidebar/dashboard) */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    .receipt, .receipt * {
+        visibility: visible;
+    }
+    .receipt {
+        margin: 0;
+        width: 58mm; /* bisa diganti 80mm kalau pakai printer thermal 80mm */
+        font-size: 12px;
+        border: none;
+        padding: 0;
+    }
+    .no-print {
+        display: none !important;
+    }
+}

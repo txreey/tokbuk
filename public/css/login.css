@@ -1,0 +1,107 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Latar belakang halaman */
+body {
+    background: linear-gradient(135deg, #ee9494, #ee9494);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Kontainer utama */
+.container {
+    background: #ecc8d7;
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 400px;
+}
+
+/* Judul */
+.container h1 {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    color: #333;
+}
+
+/* Form elemen */
+form div {
+    margin-bottom: 1.2rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+    color: #444;
+}
+
+input[type="email"],
+input[type="password"] {
+    width: 100%;
+    padding: 0.7rem;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    outline: none;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+input[type="email"]:focus,
+input[type="password"]:focus {
+    border-color: #4facfe;
+    box-shadow: 0 0 5px rgba(79, 172, 254, 0.5);
+}
+
+/* Tombol login */
+button {
+    width: 100%;
+    padding: 0.8rem;
+    background: linear-gradient(135deg, #f76c95, #f76c95);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    background: linear-gradient(135deg, #fe004c, #fe004c);
+}
+
+/* Pesan error & sukses */
+.error {
+    background-color: #ffe5e5;
+    color: #d8000c;
+    padding: 0.7rem;
+    margin-bottom: 1rem;
+    border-left: 5px solid #d8000c;
+    border-radius: 5px;
+    font-size: 0.9rem;
+}
+
+.success {
+    background-color: #e6ffed;
+    color: #2e7d32;
+    padding: 0.7rem;
+    margin-bottom: 1rem;
+    border-left: 5px solid #2e7d32;
+    border-radius: 5px;
+    font-size: 0.9rem;
+}
+
+/* Responsif untuk HP */
+@media (max-width: 480px) {
+    .container {
+        padding: 1.5rem;
+    }
+}
