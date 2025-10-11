@@ -10,6 +10,9 @@
     <link rel="stylesheet" href="{{ asset('css/Kasir/checkout.css') }}">
     <link rel="stylesheet" href="{{ asset('css/Kasir/struk.css') }}">
 
+    <!-- Bootstrap JS (penting buat modal!) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
@@ -44,12 +47,17 @@
     <div class="main-content">
         @yield('content')
     </div>
+
+    <!-- SweetAlert (kalau mau pakai di child view) -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     {{-- Script Bootstrap --}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-    {{-- Tempat Inject Script dari Child View --}}
-    @yield('scripts')
+    {{-- SweetAlert (kalau mau pakai di child view) --}}
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    {{-- Tempat Inject Script dari Child View --}}
     @yield('scripts')
 
 </body>

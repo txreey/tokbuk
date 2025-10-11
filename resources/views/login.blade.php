@@ -10,7 +10,7 @@
 <body>
   
     <div class="container">
-        <h1 style="text-align: center; margin-top: 0px; margin-bottom: 2rem;">Login Page</h1>
+        <h1 style="text-align: center; margin-top: 0px; margin-bottom: 2rem;">Login TokBuk Txreey</h1>
         @if(session('error'))
             <div class="error">
                 {{ session('error') }}

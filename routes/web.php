@@ -94,12 +94,18 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/kasir/struk/{id}', [KasirController::class, 'struk'])->name('kasir.struk');
     
     // Update Stok via AJAX
-    Route::post('/kasir/update-stok', [App\Http\Controllers\KasirController::class, 'updateStokAjax'])->name('kasir.updateStok');
+    Route::post('/kasir/update-stok', [KasirController::class, 'updateStokAjax'])->name('kasir.updateStok');
+
+    // Update Stok Realtime
+    Route::post('/kasir/update-stok-realtime', [KasirController::class, 'updateStokRealtime'])->name('kasir.updateStokRealtime');
 
     // halaman riwayat transaksi
     Route::get('/kasir/riwayat-transaksi', [KasirController::class, 'riwayatTransaksi'])->name('kasir.riwayat');
 
     // halaman riwayat kasir
     Route::get('/kasir/riwayat-kasir', [KasirController::class, 'riwayatKasir'])->name('kasir.riwayatKasir');
+
+    // Detail Transaksi
+    Route::get('/kasir/transaksi/{id}/detail', [KasirController::class, 'getDetailTransaksi']);
 
 });

@@ -168,6 +168,52 @@ class KasirController extends Controller
         }
     }
 
+    // Real-time Stok Update (bisa +1 atau -1)
+    public function updateStokRealtime(Request $request)
+    {
+        $id = $request->id;
+        $change = (int)$request->change; // bisa +1 atau -1
+
+        $buku = \App\Models\Buku::with('detail')->find($id);
+        if (!$buku || !$buku->detail) {
+            return response()->json(['success' => false, 'message' => 'Buku tidak ditemukan'], 404);
+        }
+
+        $stokBaru = $buku->detail->stok + $change;
+
+        if ($stokBaru < 0) {
+            return response()->json(['success' => false, 'message' => 'Stok tidak cukup'], 400);
+        }
+
+        $buku->detail->stok = $stokBaru;
+        $buku->detail->save();
+
+        return response()->json(['success' => true, 'stok' => $stokBaru]);
+    }
+
+    // Detail Transaksi via AJAX
+    public function getDetailTransaksi($id)
+    {
+        $transaksi = Transaksi::with('detail.buku')->find($id);
+
+        if (!$transaksi) {
+            return response()->json(['success' => false]);
+        }
+
+        $details = $transaksi->detail->map(function ($d) {
+            return [
+                'judul_buku' => $d->buku->judul_buku ?? '-',
+                'harga' => $d->harga,
+                'qty' => $d->qty,
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'details' => $details
+        ]);
+    }
+
     // =======================
     // Struk
     // =======================

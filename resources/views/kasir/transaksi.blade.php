@@ -32,19 +32,27 @@
                             <p class="card-text stok-display"><strong>Stok:</strong> {{ $b->detail->stok ?? 0 }}</p>
                         </div>
                         <div class="card-footer text-center">
-                            <button class="btn btn-sm btn-primary btn-add" data-id="{{ $b->id }}"
-                                data-judul="{{ $b->judul_buku }}" data-harga="{{ $b->detail->harga ?? 0 }}">
-                                🛒 Tambah
-                            </button>
-                            <div class="qty-control d-none">
-                                <button class="btn btn-sm btn-danger btn-minus" data-id="{{ $b->id }}">-</button>
-                                <span class="mx-2 qty" id="qty-{{ $b->id }}">0</span>
-                                <button class="btn btn-sm btn-success btn-plus" data-id="{{ $b->id }}">+</button>
-                            </div>
+                            {{-- tambahkan kondisi stok --}}
+                            @if (($b->detail->stok ?? 0) > 0)
+                                <button class="btn btn-sm btn-primary btn-add" data-id="{{ $b->id }}"
+                                    data-judul="{{ $b->judul_buku }}" data-harga="{{ $b->detail->harga ?? 0 }}">
+                                    🛒 Tambah
+                                </button>
+                                <div class="qty-control d-none">
+                                    <button class="btn btn-sm btn-danger btn-minus"
+                                        data-id="{{ $b->id }}">-</button>
+                                    <span class="mx-2 qty" id="qty-{{ $b->id }}">0</span>
+                                    <button class="btn btn-sm btn-success btn-plus"
+                                        data-id="{{ $b->id }}">+</button>
+                                </div>
+                            @else
+                                <button class="btn btn-sm btn-secondary" disabled>❌ Habis</button>
+                            @endif
                         </div>
                     </div>
                 </div>
             @endforeach
+
         </div>
 
         {{-- Floating Cart Button --}}
@@ -59,6 +67,14 @@
 @section('scripts')
     <script>
         let cart = {};
+        let originalStok = {}; // stok awal tiap buku
+
+        // Simpan stok awal
+        document.querySelectorAll('.book-card').forEach(card => {
+            const id = card.dataset.id;
+            const stokText = card.querySelector('.stok-display').textContent.replace(/\D/g, '');
+            originalStok[id] = parseInt(stokText);
+        });
 
         function updateCartUI() {
             let totalQty = 0;
@@ -86,11 +102,21 @@
                 let judul = this.dataset.judul;
                 let harga = parseInt(this.dataset.harga);
 
+                const stokEl = this.closest('.book-card').querySelector('.stok-display');
+                let stokNow = parseInt(stokEl.textContent.replace(/\D/g, ''));
+
+                if (stokNow <= 0) {
+                    alert("Stok habis!");
+                    return;
+                }
+
                 cart[id] = {
                     judul,
                     harga,
                     qty: 1
                 };
+                stokNow -= 1;
+                stokEl.innerHTML = `<strong>Stok:</strong> ${stokNow}`;
 
                 this.classList.add('d-none');
                 this.nextElementSibling.classList.remove('d-none');
@@ -100,21 +126,39 @@
             });
         });
 
-        // Plus
+        // Tombol plus
         document.querySelectorAll('.btn-plus').forEach(btn => {
             btn.addEventListener('click', function() {
                 let id = this.dataset.id;
+                const card = this.closest('.book-card');
+                const stokEl = card.querySelector('.stok-display');
+                let stokNow = parseInt(stokEl.textContent.replace(/\D/g, ''));
+
+                if (stokNow <= 0) {
+                    alert("Stok sudah habis!");
+                    return;
+                }
+
                 cart[id].qty++;
+                stokNow -= 1;
+                stokEl.innerHTML = `<strong>Stok:</strong> ${stokNow}`;
                 document.getElementById('qty-' + id).innerText = cart[id].qty;
                 updateCartUI();
             });
         });
 
-        // Minus
+        // Tombol minus
         document.querySelectorAll('.btn-minus').forEach(btn => {
             btn.addEventListener('click', function() {
                 let id = this.dataset.id;
+                const card = this.closest('.book-card');
+                const stokEl = card.querySelector('.stok-display');
+                let stokNow = parseInt(stokEl.textContent.replace(/\D/g, ''));
+
                 cart[id].qty--;
+                stokNow += 1;
+                stokEl.innerHTML = `<strong>Stok:</strong> ${stokNow}`;
+
                 if (cart[id].qty <= 0) {
                     delete cart[id];
                     this.parentElement.classList.add('d-none');
@@ -122,6 +166,7 @@
                 } else {
                     document.getElementById('qty-' + id).innerText = cart[id].qty;
                 }
+
                 updateCartUI();
             });
         });
@@ -143,12 +188,136 @@
             });
         });
 
-        // Checkout pakai SweetAlert
-        document.getElementById('cartAlert').addEventListener('click', async function() {
-            if (Object.keys(cart).length === 0) return;
+        // Popup modal keranjang
+// Popup modal keranjang
+document.getElementById('cartAlert').addEventListener('click', function() {
+    if (Object.keys(cart).length === 0) return;
 
-            if (!confirm("Yakin ingin checkout dan cetak struk?")) return;
+    const totalBayar = Object.values(cart).reduce((a, b) => a + b.harga * b.qty, 0);
 
+    let html = `
+        <table class="table table-bordered">
+            <thead><tr><th>Buku</th><th>Qty</th><th>Harga</th><th>Subtotal</th></tr></thead>
+            <tbody>
+                ${Object.entries(cart).map(([id, item]) => `
+                    <tr>
+                        <td>${item.judul}</td>
+                        <td>${item.qty}</td>
+                        <td>Rp${item.harga.toLocaleString()}</td>
+                        <td>Rp${(item.qty * item.harga).toLocaleString()}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+
+        <div class="mt-3">
+            <label class="fw-bold">Total Bayar:</label>
+            <input type="text" id="totalBayar" class="form-control mb-3" readonly 
+                   value="Rp${totalBayar.toLocaleString('id-ID')}">
+
+            <label class="fw-bold">Metode Pembayaran:</label>
+            <select id="metodePembayaran" class="form-select mb-3">
+                <option value="" disabled selected>-- Pilih Metode --</option>
+                <option value="cash">Cash</option>
+                <option value="cashless">Cashless</option>
+            </select>
+
+            <div id="cashSection" style="display:none;">
+                <label>Uang Pembeli:</label>
+                <input type="number" id="uangPembeli" class="form-control mb-2" placeholder="Masukkan nominal">
+                <label>Diskon (opsional):</label>
+                <input type="number" id="diskon" class="form-control mb-2" placeholder="0">
+                <label>Kembalian:</label>
+                <input type="text" id="kembalian" class="form-control mb-3" readonly>
+            </div>
+        </div>
+    `;
+
+    Swal.fire({
+        title: '🛒 Keranjang Belanja',
+        html: html,
+        showCancelButton: true,
+        confirmButtonText: '🧾 Cetak Struk',
+        cancelButtonText: '❌ Batal',
+        showDenyButton: true,
+        denyButtonText: '➕ Tambah Barang',
+        width: 700,
+        didOpen: () => {
+            const metode = document.getElementById('metodePembayaran');
+            const cashSection = document.getElementById('cashSection');
+            const uangEl = document.getElementById('uangPembeli');
+            const diskonEl = document.getElementById('diskon');
+            const kembaliEl = document.getElementById('kembalian');
+            const confirmBtn = Swal.getConfirmButton();
+
+            confirmBtn.disabled = true; // awalnya disable
+
+            metode.addEventListener('change', () => {
+                if (metode.value === 'cash') {
+                    cashSection.style.display = 'block';
+                    confirmBtn.disabled = true;
+                } else {
+                    cashSection.style.display = 'none';
+                    confirmBtn.disabled = false;
+                }
+            });
+
+            function hitungKembalian() {
+                const uang = parseInt(uangEl.value) || 0;
+                const diskon = parseInt(diskonEl.value) || 0;
+                const total = totalBayar - diskon;
+                const kembali = uang - total;
+
+                if (uang >= total) {
+                    kembaliEl.value = "Rp" + kembali.toLocaleString('id-ID');
+                    confirmBtn.disabled = false;
+                } else {
+                    kembaliEl.value = "Uang kurang";
+                    confirmBtn.disabled = true;
+                }
+            }
+
+            uangEl?.addEventListener('input', hitungKembalian);
+            diskonEl?.addEventListener('input', hitungKembalian);
+        }
+    }).then(async (result) => {
+        if (result.isDenied) {
+            Swal.close();
+            return;
+        }
+
+        if (result.isDismissed) {
+            // 🔁 kembalikan stok ke awal
+            document.querySelectorAll('.book-card').forEach(card => {
+                const id = card.dataset.id;
+                const stokEl = card.querySelector('.stok-display');
+                if (originalStok[id] !== undefined) {
+                    stokEl.innerHTML = `<strong>Stok:</strong> ${originalStok[id]}`;
+                }
+
+                const btnAdd = card.querySelector('.btn-add');
+                const qtyControl = card.querySelector('.qty-control');
+                if (btnAdd && qtyControl) {
+                    btnAdd.classList.remove('d-none');
+                    qtyControl.classList.add('d-none');
+                }
+            });
+
+            cart = {};
+            updateCartUI();
+
+            Swal.fire({
+                icon: 'info',
+                title: 'Transaksi Dibatalkan',
+                text: 'Keranjang dan stok dikembalikan 🧹',
+                timer: 2000,
+                showConfirmButton: false
+            });
+            return;
+        }
+
+        if (result.isConfirmed) {
+            // kirim ke server
             try {
                 const response = await fetch("{{ route('kasir.checkout') }}", {
                     method: "POST",
@@ -156,32 +325,23 @@
                         "Content-Type": "application/json",
                         "X-CSRF-TOKEN": "{{ csrf_token() }}"
                     },
-                    body: JSON.stringify({
-                        cart: cart
-                    })
+                    body: JSON.stringify({ cart })
                 });
 
                 const data = await response.json();
 
                 if (data.success) {
-                    // update stok di UI (realtime)
-                    data.updated.forEach(item => {
-                        const card = document.querySelector(`[data-id='${item.id}']`);
-                        if (card) {
-                            const stokEl = card.closest('.book-card').querySelector(
-                                '.card-text:last-child');
-                            stokEl.innerHTML = `<strong>Stok:</strong> ${item.stok}`;
-                        }
-                    });
-
-                    alert("Transaksi berhasil! Stok diperbarui otomatis ✅");
+                    Swal.fire('Berhasil!', 'Transaksi disimpan & struk siap dicetak ✅', 'success');
                     window.location.href = data.redirect;
                 } else {
-                    alert("Gagal checkout: " + (data.message || 'Terjadi kesalahan'));
+                    Swal.fire('Gagal', data.message || 'Terjadi kesalahan', 'error');
                 }
             } catch (error) {
-                alert("Error: " + error.message);
+                Swal.fire('Error', error.message, 'error');
             }
-        });
+        }
+    });
+});
+
     </script>
 @endsection

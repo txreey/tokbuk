@@ -14,7 +14,7 @@
 </head>
 
 <body>
-    <div class="sidebar">
+    <div class="sidebar-custom">
         <div class="logo">
             <img src="{{ asset('images/logo.png') }}" alt="Logo">
             <span>TokBuk Txreey</span>

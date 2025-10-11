@@ -108,3 +108,11 @@
     outline: none;
     box-shadow: 0 0 5px rgba(0,123,255,0.2);
 }
+
+.detail-row {
+    background-color: #fafafa;
+    transition: all 0.3s ease;
+}
+.main-row:hover {
+    background-color: #f3f7ff;
+}
